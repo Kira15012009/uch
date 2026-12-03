@@ -48,6 +48,9 @@
             <th>Кол-во</th>
             <th>Цена за ед.</th>
             <th>Сумма</th>
+            @if(auth()->user()->isAdmin())
+                <th>Действия</th>
+            @endif
         </tr>
     </thead>
     <tbody>
@@ -55,16 +58,37 @@
             <tr>
                 <td>{{ $item->variant->product->name }}</td>
                 <td>{{ rtrim(rtrim(number_format($item->variant->size->value, 1, '.', ''), '0'), '.') }}</td>
-                <td>{{ $item->quantity }}</td>
+                <td>
+                    @if(auth()->user()->isAdmin())
+                        <form action="{{ route('admin.orders.items.update', [$order, $item]) }}" method="POST" style="display:flex; gap:5px; align-items:center;">
+                            @csrf
+                            @method('PUT')
+                            <input type="number" name="quantity" value="{{ $item->quantity }}" min="1" style="width:70px; padding:4px;">
+                            <button type="submit" class="btn btn-outline btn-sm">OK</button>
+                        </form>
+                    @else
+                        {{ $item->quantity }}
+                    @endif
+                </td>
                 <td>{{ number_format($item->unit_price, 0, ',', ' ') }} ₽</td>
                 <td>{{ number_format($item->line_total, 0, ',', ' ') }} ₽</td>
+                @if(auth()->user()->isAdmin())
+                    <td>
+                        <form action="{{ route('admin.orders.items.destroy', [$order, $item]) }}" method="POST" onsubmit="return confirm('Удалить этот товар из заказа?')">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="btn btn-danger btn-sm">Удалить</button>
+                        </form>
+                    </td>
+                @endif
             </tr>
         @endforeach
     </tbody>
     <tfoot>
         <tr>
-            <th colspan="4" style="text-align:right;">Итого:</th>
+            <th colspan="{{ auth()->user()->isAdmin() ? 5 : 4 }}" style="text-align:right;">Итого:</th>
             <th>{{ number_format($order->total, 0, ',', ' ') }} ₽</th>
+            @if(auth()->user()->isAdmin()) <th></th> @endif
         </tr>
     </tfoot>
 </table>

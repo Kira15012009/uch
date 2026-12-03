@@ -17,7 +17,6 @@
             <nav class="nav">
                 <a href="{{ route('home') }}">Каталог</a>
                 @auth
-                    <!-- Добавлена ссылка на Корзину -->
                     <a href="{{ route('cart.index') }}">Корзина</a>
                     <a href="{{ route('orders.index') }}">Мои заказы</a>
                     @if(auth()->user()->isStaff())
@@ -30,7 +29,8 @@
                         <button type="submit" class="btn btn-outline btn-sm">Выйти</button>
                     </form>
                 @else
-                    <a href="{{ route('login') }}" class="btn btn-primary btn-sm">Войти</a>
+                    <a href="{{ route('login') }}" class="btn btn-outline btn-sm">Войти</a>
+                    <a href="{{ route('register') }}" class="btn btn-primary btn-sm">Регистрация</a>
                 @endauth
             </nav>
         </div>

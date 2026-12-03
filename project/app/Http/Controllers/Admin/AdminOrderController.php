@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Order;
+use App\Models\OrderItem;
 use Illuminate\Http\Request;
 
 class AdminOrderController extends Controller
@@ -14,7 +15,6 @@ class AdminOrderController extends Controller
 
         if ($search = trim((string) $request->input('search'))) {
             $query->where(function ($q) use ($search) {
-                // Используем ilike для PostgreSQL
                 $q->where('customer_last_name', 'ilike', "%{$search}%")
                   ->orWhere('customer_first_name', 'ilike', "%{$search}%")
                   ->orWhere('customer_middle_name', 'ilike', "%{$search}%");
@@ -50,5 +50,33 @@ class AdminOrderController extends Controller
     {
         $order->delete();
         return redirect()->route('admin.orders.index')->with('success', 'Заказ удалён.');
+    }
+
+    public function updateItem(Request $request, Order $order, OrderItem $item)
+    {
+        if ($item->order_id !== $order->id) {
+            abort(404);
+        }
+
+        $data = $request->validate([
+            'quantity' => ['required', 'integer', 'min:1'],
+        ]);
+
+        $item->update(['quantity' => $data['quantity']]);
+        $order->recalculateTotal();
+
+        return back()->with('success', 'Количество обновлено.');
+    }
+
+    public function destroyItem(Order $order, OrderItem $item)
+    {
+        if ($item->order_id !== $order->id) {
+            abort(404);
+        }
+
+        $item->delete();
+        $order->recalculateTotal();
+
+        return back()->with('success', 'Товар удалён из заказа.');
     }
 }
